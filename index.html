@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Encontrado</title>
+    <style>
+        :root {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color-scheme: light;
+        }
+        body {
+            margin: 0;
+            padding: 16px;
+            background: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: #ffffff;
+            padding: 24px 20px 28px;
+            border-radius: 18px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+        }
+        .pet-photo {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #f97316;
+            box-shadow: 0 8px 24px rgba(249, 115, 22, 0.4);
+            margin-bottom: 12px;
+        }
+        h1 {
+            font-size: 1.6rem;
+            margin: 4px 0 8px;
+            color: #111827;
+        }
+        h1 span {
+            color: #f97316;
+        }
+        p {
+            margin: 4px 0;
+            color: #4b5563;
+            font-size: 0.98rem;
+        }
+        .info {
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+        .info-row {
+            margin-bottom: 6px;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #111827;
+        }
+        .info-value {
+            color: #374151;
+        }
+        .btn-group {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button, .btn-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 16px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+        }
+        button:active, .btn-link:active {
+            transform: scale(0.97);
+            box-shadow: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            box-shadow: 0 8px 20px rgba(249, 115, 22, 0.4);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #fb923c, #f97316);
+        }
+        .btn-outline {
+            background: white;
+            color: #111827;
+            border: 1px solid #d1d5db;
+        }
+        .btn-outline:hover {
+            background: #f9fafb;
+        }
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #111827;
+            border: 1px solid #d1d5db;
+        }
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+        .hint {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+        .footer {
+            margin-top: 18px;
+            font-size: 0.72rem;
+            color: #9ca3af;
+        }
+
+        /* Modal de ajuda da localização */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        .modal {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px 18px;
+            max-width: 380px;
+            width: 90%;
+            box-shadow: 0 18px 45px rgba(15,23,42,0.4);
+            text-align: left;
+        }
+        .modal h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 1.15rem;
+            color: #111827;
+        }
+        .modal p {
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+        .modal ol {
+            padding-left: 20px;
+            font-size: 0.9rem;
+            color: #4b5563;
+            margin-top: 4px;
+        }
+        .modal li {
+            margin-bottom: 4px;
+        }
+        .modal-footer {
+            margin-top: 12px;
+            text-align: right;
+        }
+        .tag-small {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-top: 8px;
+        }
+        @media (max-width: 480px) {
+            .card {
+                padding: 20px 16px 22px;
+                border-radius: 16px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <!-- FOTO DO PET -->
+    <img src="Gohan.jpg.png" alt="Gohan" class="pet-photo">
+
+    <h1>Olá! Eu sou o <span id="petNome">Gohan</span> 🐾</h1>
+    <p>Obrigado por cuidar de mim! Use uma das opções abaixo para falar com meu dono.</p>
+
+    <div class="info">
+        <div class="info-row">
+            <span class="info-label">Nome do pet:</span>
+            <span class="info-value" id="petNomeInfo">Gohan</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Responsável:</span>
+            <span class="info-value" id="nomeDono">Ligiane</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Telefone:</span>
+            <span class="info-value" id="telefone">(62) 98110-9265</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">WhatsApp:</span>
+            <span class="info-value" id="whatsapp">62981109265</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Observações:</span>
+            <span class="info-value" id="observacoes">
+                Sou dócil, posso estar assustado. Por favor, mantenha-me em um lugar seguro até meu dono chegar. ❤️
+            </span>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <a id="linkLigar" class="btn-link btn-outline">
+            📞 Ligar para o dono
+        </a>
+        <button type="button" class="btn-primary" onclick="enviarLocalizacao()">
+            📍 Enviar minha localização pelo WhatsApp
+        </button>
+        <button type="button" class="btn-secondary" onclick="mostrarAjudaLocalizacao()">
+            ❓ Problemas com a localização?
+        </button>
+    </div>
+
+    <p class="hint">
+        Se aparecer um pedido de permissão de localização, toque em <strong>Permitir</strong>
+        para ajudar o dono a me encontrar mais rápido.
+    </p>
+
+    <div class="footer">
+        Tag NFC para pets • Página de demonstração
+    </div>
+</div>
+
+<!-- Modal de ajuda -->
+<div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal">
+        <h2>🔓 Como liberar a localização</h2>
+        <p id="ajuda-plataforma"></p>
+        <ol id="ajuda-passos"></ol>
+        <p class="tag-small">
+            Depois de permitir, volte para esta página e toque novamente em
+            <strong>“Enviar minha localização pelo WhatsApp”</strong>.
+        </p>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="fecharAjudaLocalizacao()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Atualiza o link de ligar automaticamente com base no telefone mostrado
+function atualizarLinkLigar() {
+    var telefoneTexto = document.getElementById("telefone").innerText;
+    var numeroLimpo = telefoneTexto.replace(/[^0-9]/g, "");
+    var linkLigar = document.getElementById("linkLigar");
+    linkLigar.href = "tel:+55" + numeroLimpo;
+}
+
+// Mantém nome do pet sincronizado nos campos
+function syncNomePet() {
+    var nome = document.getElementById("petNome").innerText;
+    document.getElementById("petNomeInfo").innerText = nome;
+}
+
+atualizarLinkLigar();
+syncNomePet();
+
+// Detecta plataforma (iOS ou outros)
+function ehIOS() {
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+// Mostra modal de ajuda com instruções diferentes para iOS e Android
+function mostrarAjudaLocalizacao() {
+    var textoPlataforma = document.getElementById("ajuda-plataforma");
+    var passos = document.getElementById("ajuda-passos");
+    passos.innerHTML = "";
+
+    if (ehIOS()) {
+        textoPlataforma.innerText =
+            "Seu aparelho parece ser um iPhone. Siga os passos abaixo para permitir a localização para este site:";
+
+        var listaIOS = [
+            "Abra o app Ajustes do iPhone.",
+	    "Toque em APPS.',
+            "Toque em Safari.",
+            "Toque em Localização.",
+            "Selecione “Enquanto usa o app” ou “Perguntar da próxima vez”.",
+            "Volte para o navegador, recarregue a página e tente novamente."
+        ];
+        for (var i = 0; i < listaIOS.length; i++) {
+            var li = document.createElement("li");
+            li.innerText = listaIOS[i];
+            passos.appendChild(li);
+        }
+    } else {
+        textoPlataforma.innerText =
+            "Seu aparelho parece ser Android. Siga os passos abaixo para liberar a localização para este site:";
+
+        var listaAndroid = [
+            "Abra o navegador (de preferência o Chrome).",
+            "Toque no cadeado ou ícone de informação ao lado do endereço do site.",
+            "Toque em Permissões ou Configurações do site.",
+            "Encontre a opção Localização e selecione “Permitir” ou “Perguntar sempre”.",
+            "Recarregue a página e tente novamente."
+        ];
+        for (var j = 0; j < listaAndroid.length; j++) {
+            var li2 = document.createElement("li");
+            li2.innerText = listaAndroid[j];
+            passos.appendChild(li2);
+        }
+    }
+
+    document.getElementById("modal-backdrop").style.display = "flex";
+}
+
+function fecharAjudaLocalizacao() {
+    document.getElementById("modal-backdrop").style.display = "none";
+}
+
+// Função para enviar localização via WhatsApp
+function enviarLocalizacao() {
+    if (!navigator.geolocation) {
+        alert("Seu dispositivo não suporta geolocalização.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function (pos) {
+            var lat = pos.coords.latitude;
+            var lng = pos.coords.longitude;
+            var mapsUrl = "https://www.google.com/maps?q=" + lat + "," + lng;
+
+            var numero = document
+                .getElementById("whatsapp")
+                .innerText.replace(/[^0-9]/g, "");
+            var nomePet = document.getElementById("petNome").innerText;
+
+            var mensagem =
+"Olá! Encontrei o seu pet " + nomePet + ".\n\n" +
+"📍 Localização aproximada:\n" + mapsUrl + "\n\n" +
+"Lat: " + lat.toFixed(6) + "\n" +
+"Lng: " + lng.toFixed(6) + "\n\n" +
+"Posso aguardar em um local seguro até você chegar.";
+
+            var link =
+                "https://wa.me/55" + numero + "?text=" + encodeURIComponent(mensagem);
+            window.location.href = link;
+        },
+        function (err) {
+            // code === 1: permissão negada
+            if (err.code === 1) {
+                mostrarAjudaLocalizacao();
+            } else {
+                alert(
+                    "Não foi possível obter a localização. Tente novamente em um local aberto."
+                );
+            }
+        }
+    );
+}
+</script>
+</body>
+</html>
